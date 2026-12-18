@@ -1,5 +1,8 @@
 # openfoodfacts-swift
 
+![maintenance-status](https://img.shields.io/badge/maintenance-looking--for--maintainer-orange.svg)
+
+
 
 # Open Food Facts - Swift
 Swift package for the Open Food Facts API. Easily access to more than 1.9 million products from all around the world.
@@ -9,7 +12,7 @@ Open Food Facts is powered by contributors from around the world and is constant
 
 iOS 15+, verified compatibility only with Swift 5.9 for now
 
-## Prerequisits
+## Prerequisites
 
 For adding product's pictures the SDK uses camera and gallery. App which integrates it should add NSCameraUsageDescription and NSPhotoLibraryUsageDescription.
 
@@ -111,7 +114,14 @@ See NOTICE with all dependencies of OpenFoodFactsSDK and their licensing
 The database in under the OdBL. This means attributing the source and also contributing back any additions (photos, data), which this package makes easy to do.
 You can check the terms of use here : [Terms of use](https://world.openfoodfacts.org/terms-of-use).
 
-## Third party applications
-If you use this SDK, feel free to open a PR to add your application in this list.
+## Using this SDK and Third party applications
+
+- If you use this SDK, feel free to open a PR to add your application in the list in [REUSERS.md](https://github.com/openfoodfacts/openfoodfacts-swift/blob/develop/REUSERS.md)
+- Please get in touch at reuse@openfoodfacts.org
+- We are very interested in learning what the Open Food Facts data is used for. It is not mandatory, but we would very much appreciate it if you tell us about your re-uses (https://forms.gle/hwaeqBfs8ywwhbTg8) so that we can share them with the Open Food Facts community. You can also fill this form to get a chance to get your app featured: https://forms.gle/hwaeqBfs8ywwhbTg8
+- Make sure you comply with the OdBL licence, mentioning the Source of your data, and ensuring to avoid combining non free data you can't release legally as open data. Another requirement is contributing back any product you add using this SDK.
 
 ## Authors
+## Contributors
+
+[![Drag Racing](https://contrib.rocks/image?repo=openfoodfacts/openfoodfacts-swift)](https://github.com/openfoodfacts/openfoodfacts-swift/graphs/contributors)
