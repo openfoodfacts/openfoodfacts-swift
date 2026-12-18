@@ -1,0 +1,74 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Package.swift"
+      - "Package.resolved"
+      - "Sources/**"
+      - ".github/workflows/documentation.yml"
+  pull_request:
+    paths:
+      - "Package.swift"
+      - "Package.resolved"
+      - "Sources/**"
+      - ".github/workflows/documentation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build & Deploy DocC Documentation
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate DocC Archive
+        run: |
+          set -o pipefail
+          xcodebuild docbuild \
+            -scheme OpenFoodFactsSDK \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath .derivedData \
+            -skipPackagePluginValidation \
+            | xcbeautify --renderer github-actions
+
+      - name: Transform DocC Archive for Static Hosting
+        run: |
+          xcrun docc process-archive transform-for-static-hosting \
+            .derivedData/Build/Products/Debug-iphonesimulator/OpenFoodFactsSDK.doccarchive \
+            --output-path Documentation \
+            --hosting-base-path openfoodfacts-swift
+          cat <<'EOF' > Documentation/index.html
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=documentation/openfoodfactssdk/">
+            <title>OpenFoodFactsSDK Documentation</title>
+          </head>
+          <body>
+            <p>Redirecting to <a href="documentation/openfoodfactssdk/">OpenFoodFactsSDK documentation</a>...</p>
+          </body>
+          </html>
+          EOF
+
+      - name: Deploy API documentation to GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: gh-pages
+          folder: Documentation
