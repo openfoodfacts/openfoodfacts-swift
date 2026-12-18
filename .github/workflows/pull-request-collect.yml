@@ -1,0 +1,15 @@
+# Step 1/2 of the pull request automations (see label.yml, auto-author-assign.yml)
+# Runs on pull_request (read-only token, no secrets, also for forks):
+# calls the shared collect workflow to save the PR number as an artifact.
+# https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
+
+name: Pull Request (collect)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  collect:
+    uses: openfoodfacts/.github/.github/workflows/pull-request-collect.yml@main

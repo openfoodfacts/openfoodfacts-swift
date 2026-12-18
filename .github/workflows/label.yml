@@ -1,22 +1,21 @@
-# This workflow will triage pull requests and apply a label based on the
-# paths that are modified in the pull request.
-#
-# To use this workflow, you will need to set up a .github/labeler.yml
-# file with configuration.  For more information, see:
-# https://github.com/actions/labeler
+# Step 2/2 of the Pull Request Labeler (see pull-request-collect.yml)
+# Runs on workflow_run (from the default branch, with a write token)
+# instead of pull_request_target, calling the shared workflow in openfoodfacts/.github.
+# https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
 
-name: Labeler
-on: [pull_request]
+name: 🏷️ Pull Request Labeler
+on:
+  workflow_run:
+    workflows: ["Pull Request (collect)"]
+    types: [completed]
+
+permissions: {}
 
 jobs:
   label:
-    runs-on: ubuntu-latest
-    if: github.event.pull_request.head.repo.full_name == github.repository
-    #if: ${{ github.repository_owner == 'openfoodfacts' }}
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
     permissions:
+      actions: read
       contents: read
       pull-requests: write
-    steps:
-    - uses: actions/labeler@v7.0.0
-      with:
-        repo-token: "${{ secrets.GITHUB_TOKEN }}"
+    uses: openfoodfacts/.github/.github/workflows/label.yml@main

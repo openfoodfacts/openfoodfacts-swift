@@ -1,15 +1,20 @@
-# .github/workflows/auto-author-assign.yml
-name: 'Auto Author Assign'
+# Step 2/2 of the pull request automations (see pull-request-collect.yml)
+# Runs on workflow_run (from the default branch, with a write token)
+# instead of pull_request_target, calling the shared workflow in openfoodfacts/.github.
+# https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/
 
+name: Auto Author Assign
 on:
-  pull_request_target:
-    types: [opened, reopened]
+  workflow_run:
+    workflows: ["Pull Request (collect)"]
+    types: [completed]
 
-permissions:
-  pull-requests: write
+permissions: {}
 
 jobs:
   assign-author:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: toshimaru/auto-author-assign@v3.1.1
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    permissions:
+      actions: read
+      pull-requests: write
+    uses: openfoodfacts/.github/.github/workflows/auto-assign-pr.yml@main
