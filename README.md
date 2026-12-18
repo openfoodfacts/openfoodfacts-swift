@@ -83,6 +83,9 @@ Editor/Viewer for barcode
 ProductPage(barcode: self.$barcode, isPresented: self.$isProductEditorPresent, submitProduct: $submitProduct)
 ```
 
+### Roadmap
+- The idea is to create a Swift SDK (possibly leveraging our OpenAPI support https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/, or our legacy iOS app https://github.com/openfoodfacts/openfoodfacts-ios)
+- You can also potentially copy our Python, Dart or JS SDKs for inspiration
 
 ### Notes
 You may skip the following parameters in case of:
