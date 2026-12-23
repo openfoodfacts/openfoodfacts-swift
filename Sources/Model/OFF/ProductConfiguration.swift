@@ -10,6 +10,8 @@ import Foundation
 public struct ProductQueryConfiguration {
     let barcode: String
     var languages: [OpenFoodFactsLanguage]
+    /// Overrides `OFFConfig.shared.country` for this query.
+    var country: OpenFoodFactsCountry?
     var fields: [ProductField]?
     
     init(barcode: String,
@@ -18,24 +20,24 @@ public struct ProductQueryConfiguration {
          fields: [ProductField]? = nil) {
         self.barcode = barcode
         self.languages = languages
+        self.country = country
         self.fields = fields
     }
     
     func getParametersMap() -> [String: String] {
         var result = [String: String]()
         
-        let queryLanguages = [OpenFoodFactsLanguage]()
-        if !queryLanguages.isEmpty {
-            result["lc"] = queryLanguages.map { $0.info.code }.joined(separator: ",")
-            result["tags_lc"] = queryLanguages.first?.info.code ?? ""
+        if !languages.isEmpty {
+            result["lc"] = languages.map { $0.info.code }.joined(separator: ",")
+            result["tags_lc"] = languages.first?.info.code ?? ""
         }
         
-        result["cc"] = OFFConfig.shared.country.rawValue
+        result["cc"] = (country ?? OFFConfig.shared.country).rawValue
         
         if let flds = fields {
             let ignoreFieldsFilter = flds.contains { $0 == ProductField.all }
             if !ignoreFieldsFilter {
-                let fieldsStrings = convertFieldsToStrings(fields: flds, languages: queryLanguages)
+                let fieldsStrings = convertFieldsToStrings(fields: flds, languages: languages)
                 result["fields"] = fieldsStrings.joined(separator: ",")
             }
         }

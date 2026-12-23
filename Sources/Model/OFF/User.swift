@@ -42,7 +42,7 @@ public struct User: Codable {
     func toMap() -> [String: String] {
         var user = [String: String]()
         user["comment"] = self.comment ?? ""
-        user["userId"] = self.userId
+        user[CodingKeys.userId.rawValue] = self.userId
         user["password"] = self.password
         
         return user
