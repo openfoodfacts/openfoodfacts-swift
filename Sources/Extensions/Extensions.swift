@@ -141,20 +141,21 @@ public extension [String: String] {
     
     public func convertToProduct() -> Product? {
         do {
-            var originalDictionary = self
             let prefix = "nutriment_"
+            let dataPer = self[Product.CodingKeys.dataPer.rawValue] ?? DataFor.hundredG.rawValue
             
-            let modifiedDictionary = originalDictionary
-                .filter { $0.key.hasPrefix(prefix) && !$0.key.hasSuffix("_unit") }
+            // "nutriment_fat" is read back from the API as "fat_100g" or "fat_serving", inside "nutriments"
+            let nutriments = self
+                .filter { $0.key.hasPrefix(prefix) }
                 .reduce(into: [String: String]()) { (result, keyValue) in
-                    let newKey = keyValue.key.replacing(prefix, with: "")
-                    result[newKey + "_\(self["nutrition_data_per"])"] = keyValue.value
+                    let name = keyValue.key.removingPrefix(prefix)
+                    result[name.hasSuffix("_unit") ? name : "\(name)_\(dataPer)"] = keyValue.value
                 }
             
-            let unmodifiedPart = originalDictionary.filter { !$0.key.hasPrefix(prefix) }
-            let finalDictionary = unmodifiedPart.merging(modifiedDictionary) { (current, _) in current }
+            var productDictionary: [String: Any] = self.filter { !$0.key.hasPrefix(prefix) }
+            productDictionary[Product.CodingKeys.nutriments.rawValue] = nutriments
             
-            let data = try JSONSerialization.data(withJSONObject: finalDictionary)
+            let data = try JSONSerialization.data(withJSONObject: productDictionary)
             let product = try JSONDecoder().decode(Product.self, from: data)
             return product
         } catch {
